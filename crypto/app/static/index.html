@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WaterMark Lab — Гибридное шифрование и цифровые водяные знаки</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+  <!-- Шапка сайта -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="#" class="brand">
+        <div class="brand-icon">WL</div>
+        <span class="brand-name">WaterMark Lab</span>
+      </a>
+
+      <nav>
+        <ul class="nav-links">
+          <li><a href="#pipeline" class="nav-link">Конвейер</a></li>
+          <li><a href="#lab" class="nav-link">Лаборатория</a></li>
+          <li><a href="#strength-sweep" class="nav-link">Сила vs качество</a></li>
+          <li><a href="#ciphers" class="nav-link">Блочные режимы</a></li>
+          <li><a href="#compare" class="nav-link">LSB vs DCT</a></li>
+        </ul>
+      </nav>
+
+      <button id="theme-toggle-btn" class="theme-toggle" aria-label="Сменить тему">
+        <span id="theme-toggle-icon">🌙</span>
+        <span id="theme-toggle-text">Темная</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Hero Секция -->
+    <section class="hero-section">
+      <h1 class="hero-headline">
+        Прячем зашифрованные данные в <span class="hero-gradient-text">невидимые пиксели</span>
+      </h1>
+      <p class="hero-sub">
+        Интерактивное исследование гибридного шифрования 
+        <span class="has-tooltip" tabindex="0">AES-256<span class="tooltip-box">Надежный симметричный шифр, преобразующий данные блоками по 128 бит с помощью 256-битного секретного ключа.</span></span>-
+        <span class="has-tooltip" tabindex="0">GCM<span class="tooltip-box">Режим счетчика с аутентификацией Галуа, обеспечивающий одновременно шифрование и проверку целостности (защиту от подделки).</span></span> + 
+        <span class="has-tooltip" tabindex="0">RSA-2048<span class="tooltip-box">Асимметричный алгоритм с парой открытый/закрытый ключ для безопасной доставки сессионного ключа AES.</span></span> и стеганографии в 
+        <span class="has-tooltip" tabindex="0">LSB<span class="tooltip-box">Метод стеганографии, заменяющий наименее значащие младшие биты пикселей RGB на биты сообщения.</span></span> и 
+        <span class="has-tooltip" tabindex="0">DCT<span class="tooltip-box">Дискретно-косинусное преобразование: раскладывает изображение на частоты для робастного сокрытия знака.</span></span>.
+      </p>
+
+      <a href="#lab" class="btn-cta">
+        Открыть лабораторию ↓
+      </a>
+
+      <!-- Визуализация живого переключения бит в пикселе -->
+      <div class="hero-vis-container">
+        <div class="hero-stream-bar">
+          <span class="stream-label">Поток бит сообщения:</span>
+          <span id="hero-stream-bits" class="stream-bits">0 1 0 0 1 1 0 1...</span>
+        </div>
+
+        <div id="hero-pixel-grid" class="pixel-demo-grid">
+          <!-- Карточки каналов R, G, B генерятся динамически JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Pipeline Конвейер -->
+    <section id="pipeline" class="pipeline-section">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Криптографический конвейер</h2>
+        <p class="section-subtitle">5 ступеней защиты и сокрытия информации</p>
+      </div>
+
+      <div class="pipeline-flow">
+        <div class="flow-step" data-step="msg" tabindex="0">
+          <span class="step-num">01</span>
+          <div class="step-icon">✉️</div>
+          <div class="step-title">Сообщение</div>
+          <div class="step-desc">Открытый текст до 500 знаков</div>
+        </div>
+
+        <div class="flow-connector"></div>
+
+        <div class="flow-step" data-step="aes" tabindex="0">
+          <span class="step-num">02</span>
+          <div class="step-icon">🔒</div>
+          <div class="step-title">
+            <span class="has-tooltip" tabindex="0">AES-256-GCM<span class="tooltip-box">Симметричное шифрование текста случайным 256-битным ключом с защитным тегом аутентификации.</span></span>
+          </div>
+          <div class="step-desc">Шифрование данных + тег</div>
+        </div>
+
+        <div class="flow-connector"></div>
+
+        <div class="flow-step" data-step="rsa" tabindex="0">
+          <span class="step-num">03</span>
+          <div class="step-icon">🔑</div>
+          <div class="step-title">
+            <span class="has-tooltip" tabindex="0">RSA-2048 OAEP<span class="tooltip-box">Асимметричная обертка: открытый ключ шифрует ключ AES, создавая безопасный конверт.</span></span>
+          </div>
+          <div class="step-desc">Защита сессионного ключа</div>
+        </div>
+
+        <div class="flow-connector"></div>
+
+        <div class="flow-step" data-step="embed" tabindex="0">
+          <span class="step-num">04</span>
+          <div class="step-icon">🖼️</div>
+          <div class="step-title">Внедрение</div>
+          <div class="step-desc">LSB в RGB / DCT в канал Y</div>
+        </div>
+
+        <div class="flow-connector"></div>
+
+        <div class="flow-step" data-step="extract" tabindex="0">
+          <span class="step-num">05</span>
+          <div class="step-icon">🔓</div>
+          <div class="step-title">Извлечение</div>
+          <div class="step-desc">Верификация тега и расшифровка</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Интерактивная Лаборатория (Tabs: Hide / Extract / Attack) -->
+    <section id="lab" class="lab-section">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Лабораторный стенд</h2>
+        <p class="section-subtitle">Работает на реальном сервере: вычисления, метрики и стойкость к атакам</p>
+      </div>
+
+      <!-- Переключатель вкладок -->
+      <div class="tab-nav">
+        <button class="tab-btn active" data-tab="hide">1. Внедрить (Hide)</button>
+        <button class="tab-btn" data-tab="extract">2. Извлечь (Extract)</button>
+        <button class="tab-btn" data-tab="attack">3. Атаки (Attack)</button>
+      </div>
+
+      <!-- Вкладка 1: Внедрение -->
+      <div id="tab-hide" class="tab-pane active">
+        <div class="lab-grid">
+          <!-- Левая колонка: Ввод -->
+          <div class="panel-card">
+            <h3 class="panel-card-title">Параметры сокрытия</h3>
+
+            <!-- Выбор изображения -->
+            <div class="form-group">
+              <label class="form-label">Исходное изображение (Cover Image)</label>
+              <div id="dropzone-cover" class="dropzone">
+                <input type="file" id="file-input-cover" accept="image/*" style="display: none;" />
+                <img id="cover-preview-img" style="display: none; max-height: 180px; border-radius: 8px;" alt="Превью" />
+                <div class="dropzone-content">
+                  <div class="dropzone-icon">📁</div>
+                  <div class="dropzone-text">Перетащите сюда фото или нажмите для выбора</div>
+                </div>
+              </div>
+
+              <div class="sample-pick-row">
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Быстрый сэмпл:</span>
+                <button type="button" id="btn-pick-sample-cover" class="sample-pick-btn">Готовый пейзаж</button>
+              </div>
+            </div>
+
+            <!-- Текст сообщения -->
+            <div class="form-group">
+              <label class="form-label" for="embed-message">
+                <span>Секретное сообщение</span>
+                <span id="char-counter" class="char-counter">0 / 500</span>
+              </label>
+              <textarea id="embed-message" class="form-textarea" placeholder="Введите секретный текст для встраивания...">Университетский криптопроект 2026: AES-256 + RSA-2048</textarea>
+            </div>
+
+            <!-- Выбор метода -->
+            <div class="form-group">
+              <label class="form-label">Метод стеганографии</label>
+              <div id="embed-method-toggle" class="segmented-control">
+                <button type="button" id="opt-method-lsb" class="segmented-opt active">
+                  <span class="has-tooltip" tabindex="0">LSB (RGB)<span class="tooltip-box">Внедрение в младшие биты пикселей. Огромная емкость, абсолютная незаметность, но хрупкость к сжатию.</span></span>
+                </button>
+                <button type="button" id="opt-method-dct" class="segmented-opt">
+                  <span class="has-tooltip" tabindex="0">DCT (Частотный)<span class="tooltip-box">Внедрение в средние частоты блоков 8x8 канала Y. Высокая живучесть при сжатии JPEG 75+.</span></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- LSB информационный блок -->
+            <div id="lsb-rsa-info-box" class="insight-banner">
+              <strong>Гибридная схема:</strong> Сообщение шифруется сессионным ключом AES-256-GCM. Ключ AES оборачивается RSA-2048 OAEP. Сервер сгенерирует приватный ключ PEM для скачивания.
+            </div>
+
+            <!-- DCT элементы управления -->
+            <div id="dct-controls-box" style="display: none; display: flex; flex-direction: column; gap: 1rem;">
+              <div class="form-group">
+                <label class="form-label">
+                  <span>Сила возмущения DCT (Strength Δ): <span id="dct-strength-val" class="range-val">35</span></span>
+                </label>
+                <input type="range" id="dct-strength-slider" min="15" max="80" value="35" class="range-slider" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="dct-passphrase">Кодовая фраза (Passphrase)</label>
+                <input type="password" id="dct-passphrase" class="form-input" value="StudentDiplomaKey#2026" placeholder="Пароль для генерации ключа AES через PBKDF2" />
+              </div>
+
+              <!-- Индикатор емкости -->
+              <div class="capacity-meter-box">
+                <div class="cap-text-row">
+                  <span>Использование емкости DCT:</span>
+                  <span id="cap-text-val" style="font-family: var(--font-mono); font-weight: bold;">0 / 66 символов (0%)</span>
+                </div>
+                <div class="cap-bar-track">
+                  <div id="cap-bar-fill" class="cap-bar-fill"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Кнопка запуска -->
+            <button type="button" id="btn-run-embed" class="btn-cta" style="width: 100%; justify-content: center;">
+              Зашифровать и внедрить знак
+            </button>
+
+            <!-- Модальный статус прогресса -->
+            <div id="staged-modal" class="staged-modal">
+              <ul class="staged-steps-list">
+                <li id="stage-step-1" class="staged-step-item">
+                  <div class="spinner"></div> 1. AES-256-GCM шифрование полезной нагрузки...
+                </li>
+                <li id="stage-step-2" class="staged-step-item">
+                  <div class="spinner"></div> 2. RSA-2048 OAEP обертка сессионного ключа...
+                </li>
+                <li id="stage-step-3" class="staged-step-item">
+                  <div class="spinner"></div> 3. Модуляция пикселей (LSB/DCT)...
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Правая колонка: Результат -->
+          <div class="panel-card">
+            <h3 class="panel-card-title">Результат и анализ качества</h3>
+
+            <div id="embed-results-box" style="display: none; display: flex; flex-direction: column; gap: 1.25rem;">
+              <!-- Интерактивный слайдер До / После -->
+              <div id="compare-slider" class="comparison-slider-container">
+                <img id="slider-img-before" class="compare-img-layer" alt="До сокрытия" />
+                <div id="slider-layer-after" class="compare-img-after">
+                  <img id="slider-img-after" alt="После сокрытия" />
+                </div>
+                <div id="slider-divider" class="compare-divider">
+                  <div class="compare-handle">⇄</div>
+                </div>
+                <span class="slider-label slider-label-left">До (Оригинал)</span>
+                <span class="slider-label slider-label-right">После (С водяным знаком)</span>
+              </div>
+
+              <!-- Метрики искажения -->
+              <div class="metrics-row">
+                <div class="metric-card">
+                  <span class="metric-name has-tooltip" tabindex="0">PSNR<span class="tooltip-box">Пиковое отношение сигнала к шуму. Значения >40 дБ означают идеальную незаметность для глаза.</span></span>
+                  <div id="metric-psnr-val" class="metric-val">0.0</div>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">дБ</span>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-name has-tooltip" tabindex="0">SSIM<span class="tooltip-box">Индекс структурного сходства (от 0 до 1). 1.0 — абсолютное визуальное соответствие.</span></span>
+                  <div id="metric-ssim-val" class="metric-val">0.000</div>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">индекс</span>
+                </div>
+                <div class="metric-card">
+                  <span class="metric-name">MSE</span>
+                  <div id="metric-mse-val" class="metric-val">0.000</div>
+                  <span style="font-size: 0.75rem; color: var(--text-muted);">ошибка</span>
+                </div>
+              </div>
+
+              <!-- Разностное изображение (Тепловая карта x255) -->
+              <div class="form-group">
+                <label class="form-label">Разностная карта изменений (Amplified x255):</label>
+                <div style="background: #000; border-radius: var(--radius-sm); overflow: hidden; max-height: 140px; display: flex; justify-content: center;">
+                  <img id="diff-heatmap-img" style="max-height: 140px; width: auto;" alt="Разностная карта" />
+                </div>
+              </div>
+
+              <!-- Кнопки действий -->
+              <div class="btn-row">
+                <button type="button" id="btn-download-watermarked" class="btn-secondary">
+                  📥 Скачать PNG
+                </button>
+                <button type="button" id="btn-download-key" class="btn-secondary" style="display: none;">
+                  🔑 Скачать RSA ключ (.pem)
+                </button>
+                <button type="button" id="btn-quick-attack" class="btn-secondary">
+                  ⚡ Отправить в атаку
+                </button>
+                <button type="button" id="btn-quick-extract" class="btn-secondary">
+                  🔓 Извлечь
+                </button>
+              </div>
+            </div>
+
+            <div id="embed-placeholder-text" style="color: var(--text-muted); text-align: center; padding: 4rem 1rem;">
+              Нажмите «Зашифровать и внедрить знак», чтобы увидеть сравнительный анализ и сгенерированные ключи.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка 2: Извлечение -->
+      <div id="tab-extract" class="tab-pane">
+        <div class="lab-grid">
+          <div class="panel-card">
+            <h3 class="panel-card-title">Параметры извлечения</h3>
+
+            <div class="form-group">
+              <label class="form-label">Изображение с водяным знаком</label>
+              <div id="dropzone-extract" class="dropzone">
+                <input type="file" id="file-input-extract" accept="image/*" style="display: none;" />
+                <img id="extract-preview-img" style="display: none; max-height: 180px; border-radius: 8px;" alt="Превью" />
+                <div class="dropzone-content">
+                  <div class="dropzone-icon">📥</div>
+                  <div class="dropzone-text">Загрузите стего-изображение PNG</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Метод извлечения</label>
+              <div class="segmented-control">
+                <button type="button" id="opt-extract-lsb" class="segmented-opt active">LSB (RSA)</button>
+                <button type="button" id="opt-extract-dct" class="segmented-opt">DCT (Пароль)</button>
+              </div>
+            </div>
+
+            <!-- RSA ключ для LSB -->
+            <div id="extract-rsa-box" class="form-group">
+              <label class="form-label" for="extract-rsa-pem">Закрытый ключ RSA (Private Key PEM)</label>
+              <textarea id="extract-rsa-pem" class="form-textarea" placeholder="-----BEGIN RSA PRIVATE KEY-----&#10;...&#10;-----END RSA PRIVATE KEY-----"></textarea>
+            </div>
+
+            <!-- Пароль для DCT -->
+            <div id="extract-dct-box" class="form-group" style="display: none;">
+              <label class="form-label" for="extract-dct-passphrase">Кодовая фраза (Passphrase)</label>
+              <input type="password" id="extract-dct-passphrase" class="form-input" placeholder="Введите пароль для расшифрования" />
+            </div>
+
+            <button type="button" id="btn-run-extract" class="btn-cta" style="width: 100%; justify-content: center;">
+              Проверить подлинность и извлечь
+            </button>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-card-title">Расшифрованные данные</h3>
+
+            <div id="extract-result-card" style="display: none;" class="insight-banner">
+              <div style="font-size: 0.85rem; color: var(--badge-green-text); font-weight: bold; margin-bottom: 0.4rem;">
+                ✓ Целостность подтверждена тегом AES-GCM
+              </div>
+              <div id="extract-result-text" style="font-family: var(--font-mono); font-size: 1.1rem; color: var(--text-main); word-break: break-all;"></div>
+            </div>
+
+            <div id="extract-error-alert" class="badge-status badge-destroyed" style="display: none; padding: 1rem; width: 100%; text-align: left; line-height: 1.4;">
+            </div>
+
+            <div style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.5;">
+              При нарушении хотя бы одного бита полезной нагрузки криптографический тег <span class="has-tooltip" tabindex="0">AES-GCM<span class="tooltip-box">Tag mismatch: если изображение изменено атакой или сжатием, тег гарантирует немедленное обнаружение подделки.</span></span> выдаст ошибку верификации.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка 3: Атаки -->
+      <div id="tab-attack" class="tab-pane">
+        <div class="lab-grid">
+          <div class="panel-card">
+            <h3 class="panel-card-title">Моделирование разрушающих воздействий</h3>
+
+            <div class="form-group">
+              <label class="form-label">Тип атаки</label>
+              <div class="segmented-control">
+                <button type="button" class="segmented-opt attack-type-btn active" data-attack="jpeg">JPEG сжатие</button>
+                <button type="button" class="segmented-opt attack-type-btn" data-attack="noise">Шум Гаусса</button>
+                <button type="button" class="segmented-opt attack-type-btn" data-attack="blur">Размытие</button>
+                <button type="button" class="segmented-opt attack-type-btn" data-attack="resize">Масштаб</button>
+              </div>
+            </div>
+
+            <div id="attack-param-controls">
+              <!-- Ползунки качества/сигмы генерируются JS -->
+            </div>
+
+            <button type="button" id="btn-run-attack" class="btn-cta" style="width: 100%; justify-content: center;">
+              Провести атаку на изображение
+            </button>
+
+            <button type="button" id="btn-run-attack-suite" class="btn-secondary" style="width: 100%; justify-content: center;">
+              ⚡ Запустить все атаки (11 тестов)
+            </button>
+
+            <div id="attack-suite-loading" class="staged-step-item" style="display: none;">
+              <div class="spinner"></div> Выполняем серию из 11 атак для LSB и DCT...
+            </div>
+            <div id="attack-suite-error" class="badge-status badge-destroyed" style="display: none; width: 100%; border-radius: var(--radius-sm); font-weight: 500;"></div>
+
+            <!-- Индикатор Жив / Разрушен -->
+            <div style="margin-top: 1rem; display: flex; align-items: center; justify-content: space-between;">
+              <span style="font-weight: 600;">Статус водяного знака:</span>
+              <span id="attack-status-badge" class="badge-status badge-alive">✓ Знак жив</span>
+            </div>
+
+            <div id="attack-recovered-box" style="display: none; margin-top: 0.5rem;" class="insight-banner">
+              <strong>Восстановленный текст:</strong>
+              <div id="attack-recovered-msg" style="font-family: var(--font-mono); margin-top: 0.25rem;"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="panel-card-title">Сравнение стойкости LSB vs DCT</h3>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+              <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">До атаки:</span>
+                <div style="aspect-ratio: 1; background: #000; border-radius: var(--radius-sm); overflow: hidden; margin-top: 0.35rem;">
+                  <img id="attack-source-img" style="width: 100%; height: 100%; object-fit: contain;" alt="До атаки" />
+                </div>
+              </div>
+              <div>
+                <span style="font-size: 0.8rem; color: var(--text-muted);">После атаки:</span>
+                <div style="aspect-ratio: 1; background: #000; border-radius: var(--radius-sm); overflow: hidden; margin-top: 0.35rem;">
+                  <img id="attack-result-img" style="width: 100%; height: 100%; object-fit: contain;" alt="После атаки" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Битовые ошибки BER -->
+            <div style="margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+              <div class="compare-bar-group">
+                <div class="compare-bar-label">
+                  <span>Ошибки LSB (<span class="has-tooltip" tabindex="0">BER<span class="tooltip-box">Bit Error Rate: доля искаженных бит. Значения >5% обычно делают расшифрование невозможным.</span></span>)</span>
+                  <span id="ber-text-lsb" style="font-family: var(--font-mono);">0.0%</span>
+                </div>
+                <div class="compare-bar-track">
+                  <div id="ber-bar-lsb" class="compare-bar-fill fill-lsb" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <div class="compare-bar-group">
+                <div class="compare-bar-label">
+                  <span>Ошибки DCT (BER с мажоритарным голосованием)</span>
+                  <span id="ber-text-dct" style="font-family: var(--font-mono);">0.0%</span>
+                </div>
+                <div class="compare-bar-track">
+                  <div id="ber-bar-dct" class="compare-bar-fill fill-dct" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Серия из 11 атак (Phase 1a) -->
+        <div id="attack-suite-card" class="panel-card" style="display: none; margin-top: 2rem;">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem;">
+            <div>
+              <h3 class="panel-card-title">Пакетное тестирование стойкости (11 атак)</h3>
+              <p style="font-size: 0.85rem; color: var(--text-muted);">
+                Сравнение <span class="has-tooltip" tabindex="0">BER<span class="tooltip-box">Bit Error Rate: доля ошибочных бит после атаки. 0% — без потерь, ~50% — полное разрушение.</span></span> и расшифровки для <span class="has-tooltip" tabindex="0">геометрических атак<span class="tooltip-box">Обрезка и поворот сдвигают сетку блоков 8x8, разрушая синхронизацию даже у частотных знаков.</span></span>, шума, сжатия и размытия.
+              </p>
+            </div>
+            <button type="button" id="btn-download-attack-csv" class="btn-secondary">
+              📥 Скачать CSV
+            </button>
+          </div>
+
+          <div class="suite-chart-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <span style="font-size: 0.85rem; font-weight: 600;">Сравнение битовых ошибок (BER %, меньше — лучше)</span>
+              <div class="chart-legend">
+                <span class="legend-item"><span class="legend-dot" style="background: var(--orange);"></span>LSB</span>
+                <span class="legend-item"><span class="legend-dot" style="background: var(--indigo);"></span>DCT</span>
+              </div>
+            </div>
+            <div id="attack-suite-chart-wrap" class="svg-chart-wrap"></div>
+          </div>
+
+          <div class="suite-table-wrap">
+            <table id="attack-suite-table" class="suite-table">
+              <thead>
+                <tr>
+                  <th>Атака</th>
+                  <th>LSB BER</th>
+                  <th>Статус LSB</th>
+                  <th>DCT BER</th>
+                  <th>Статус DCT</th>
+                </tr>
+              </thead>
+              <tbody id="attack-suite-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3.5. Секция Сила встраивания vs качество (Phase 1b) -->
+    <section id="strength-sweep" class="sweep-section">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Сила встраивания vs качество</h2>
+        <p class="section-subtitle">
+          Замер компромисса для DCT при <span class="has-tooltip" tabindex="0">силе Δ<span class="tooltip-box">Порог разности коэффициентов DCT (2,1) и (1,2). Больше Δ — выше стойкость к JPEG, но заметнее шум.</span></span> = 15–70 после <span class="has-tooltip" tabindex="0">JPEG Q=75<span class="tooltip-box">Стандартное сжатие с потерей качества, применяемое в мессенджерах и вебе.</span></span>
+        </p>
+      </div>
+
+      <div class="panel-card">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem;">
+          <button type="button" id="btn-run-sweep" class="btn-cta">
+            📈 Построить кривые (Δ = 15..70)
+          </button>
+          <div id="sweep-hover-readout" class="sweep-readout">
+            Наведите на точку графика для синхронного сравнения
+          </div>
+        </div>
+
+        <div id="sweep-loading" class="staged-step-item" style="display: none;">
+          <div class="spinner"></div> Вычисляем PSNR и BER для 5 значений Δ...
+        </div>
+        <div id="sweep-error" class="badge-status badge-destroyed" style="display: none; width: 100%; border-radius: var(--radius-sm); font-weight: 500;"></div>
+
+        <div class="sweep-charts-grid">
+          <div class="sweep-chart-card">
+            <div class="sweep-chart-title">Незаметность: PSNR (дБ ↑)</div>
+            <div id="sweep-chart-psnr" class="svg-chart-wrap"></div>
+          </div>
+          <div class="sweep-chart-card">
+            <div class="sweep-chart-title">Стойкость к JPEG Q=75: BER (% ↓)</div>
+            <div id="sweep-chart-ber" class="svg-chart-wrap"></div>
+          </div>
+        </div>
+
+        <div id="sweep-conclusion" class="insight-banner" style="display: none;"></div>
+      </div>
+    </section>
+
+    <!-- 4. Секция Блочного Шифрования Изображений (ECB, CBC, CTR) -->
+    <section id="ciphers" class="encryption-section">
+      <div class="section-title-wrap">
+        <h2 class="section-title">Сравнение режимов AES: ECB, CBC, CTR</h2>
+        <p class="section-subtitle">Почему шифрование изображений в режиме ECB визуально небезопасно</p>
+      </div>
+
+      <div class="cipher-grid">
+        <!-- Левая колонка: оригинал -->
+        <div class="panel-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="panel-card-title">Открытое изображение</h3>
+            <span class="badge-status" style="background: var(--bg-alt); color: var(--text-main);">Оригинал</span>
+          </div>
+
+          <div class="cipher-preview-box">
+            <img id="cipher-orig-img" alt="Оригинальное изображение" />
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span><span class="has-tooltip" tabindex="0">Энтропия Шеннона<span class="tooltip-box">Мера случайности распределения байт: у естественных картинок 5-7 бит, у идеального шифра — 8.0 бит/пиксель.</span></span>:</span>
+            <strong id="cipher-entropy-orig" style="font-family: var(--font-mono);">0.000 бит</strong>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span>Корреляция соседних пикселей (r):</span>
+            <strong id="cipher-corr-orig" style="font-family: var(--font-mono);">0.0000</strong>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Гистограмма яркостей оригинала:</label>
+            <canvas id="hist-canvas-orig" class="histogram-canvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Правая колонка: шифрованное изображение -->
+        <div class="panel-card">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 class="panel-card-title">Зашифрованное</h3>
+            <div class="segmented-control" style="width: auto;">
+              <button type="button" class="segmented-opt cipher-mode-btn active" data-mode="ecb">
+                <span class="has-tooltip" tabindex="0">ECB<span class="tooltip-box">Electronic Codebook: каждый блок шифруется одинаково. Визуальная структура утекает наружу!</span></span>
+              </button>
+              <button type="button" class="segmented-opt cipher-mode-btn" data-mode="cbc">
+                <span class="has-tooltip" tabindex="0">CBC<span class="tooltip-box">Cipher Block Chaining: каждый блок XOR-ится с предыдущим шифртекстом. Структура разрушена.</span></span>
+              </button>
+              <button type="button" class="segmented-opt cipher-mode-btn" data-mode="ctr">
+                <span class="has-tooltip" tabindex="0">CTR<span class="tooltip-box">Counter Mode: потоковое шифрование на базе счетчика. Идеальный белый шум.</span></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cipher-preview-box">
+            <img id="cipher-enc-img" alt="Зашифрованное изображение" />
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span>Энтропия шифртекста:</span>
+            <strong id="cipher-entropy-enc" style="font-family: var(--font-mono); color: var(--magenta);">0.000 бит</strong>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+            <span>Корреляция соседних пикселей (r):</span>
+            <strong id="cipher-corr-enc" style="font-family: var(--font-mono); color: var(--indigo);">0.0000</strong>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Гистограмма шифртекста:</label>
+            <canvas id="hist-canvas-enc" class="histogram-canvas"></canvas>
+          </div>
+
+          <div id="cipher-insight-text" class="insight-banner">
+            <!-- Динамический текст JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Сравнение LSB vs DCT -->
+    <section id="compare" class="comparison-section">
+      <div class="section-title-wrap">
+        <h2 class="section-title">LSB vs DCT: Фундаментальный компромисс</h2>
+        <p class="section-subtitle">Золотое правило стеганографии: вместимость против живучести</p>
+      </div>
+
+      <div class="compare-card-grid">
+        <!-- Колонка LSB -->
+        <div class="compare-col">
+          <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--orange);">
+            LSB (Пространственная область)
+          </h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Внедрение в младшие биты цветовых каналов RGB. Максимальная пропускная способность и визуальная чистота.
+          </p>
+
+          <div class="compare-bar-group">
+            <div class="compare-bar-label">
+              <span>Невидимость (PSNR > 60 дБ)</span>
+              <span>96%</span>
+            </div>
+            <div class="compare-bar-track">
+              <div id="bar-lsb-invis" class="compare-bar-fill fill-lsb" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="compare-bar-group">
+            <div class="compare-bar-label">
+              <span>Вместимость (до сотен килобайт)</span>
+              <span>95%</span>
+            </div>
+            <div class="compare-bar-track">
+              <div id="bar-lsb-cap" class="compare-bar-fill fill-lsb" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="compare-bar-group">
+            <div class="compare-bar-label">
+              <span>Устойчивость к JPEG / шуму</span>
+              <span>5% (Хрупкий)</span>
+            </div>
+            <div class="compare-bar-track">
+              <div id="bar-lsb-rob" class="compare-bar-fill fill-lsb" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Колонка DCT -->
+        <div class="compare-col">
+          <h3 style="font-family: var(--font-serif); font-size: 1.4rem; color: var(--indigo);">
+            DCT (Частотная область)
+          </h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">
+            Внедрение в спектральные коэффициенты яркости Y блоков 8x8 с чередованием и мажоритарным голосованием.
+          </p>
+
+          <div class="compare-bar-group">
+            <div class="compare-bar-label">
+              <span>Невидимость (PSNR ~ 40-45 дБ)</span>
+              <span>78%</span>
+            </div>
+            <div class="compare-bar-track">
+              <div id="bar-dct-invis" class="compare-bar-fill fill-dct" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="compare-bar-group">
+            <div class="compare-bar-label">
+              <span>Вместимость (компактный payload)</span>
+              <span>18%</span>
+            </div>
+            <div class="compare-bar-track">
+              <div id="bar-dct-cap" class="compare-bar-fill fill-dct" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <div class="compare-bar-group">
+            <div class="compare-bar-label">
+              <span>Устойчивость к JPEG / шуму</span>
+              <span>92% (Робастный)</span>
+            </div>
+            <div class="compare-bar-track">
+              <div id="bar-dct-rob" class="compare-bar-fill fill-dct" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>WaterMark Lab — Университетский проект по прикладной криптографии и стеганоанализу.</p>
+    <p style="margin-top: 0.4rem; font-size: 0.8rem; color: var(--text-muted);">
+      AES-256-GCM • RSA-2048 OAEP • LSB • DCT (8x8) • Python / FastAPI
+    </p>
+  </footer>
+
+  <script type="module" src="/static/js/main.js"></script>
+</body>
+</html>
